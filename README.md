@@ -26,11 +26,33 @@ python services/desktop/app.py          # клиент, ходит в http://loc
 | recommender-db | 5440 | Recommender DB |
 | redis | 6379 | кэш порций ленты и брокер (Redis Stream `events`) |
 
-Стенд на двух ноутбуках (основной для демонстрации): `services/deploy/cluster/README.md`.
-План тестирования и сценарии демонстрации: `docs/testplan.md`.
+Стенд на двух ноутбуках (опционально для кластерного демо): `services/deploy/cluster/README.md`.
+План тестирования (E2E и интеграционные): `docs/testplan.md`; каскадные отказы: `docs/cascading-failures.md`.
 
-С `SEED_DEMO=1` при первом старте Feed загружает 24 демо-пина с картинками и лайки демо-пользователей,
-поэтому у нового пользователя сразу есть популярная выдача.
+По умолчанию псевдоюзеры отключены (`SEED_DEMO=0`). При `SEED_DEMO=1` Feed при первом старте загружает 24 демо-пина и лайки демо-пользователей.
+
+## Команды для демонстрации
+
+```bash
+# Лидер и реплика шарда (аналогично n2a, n3a)
+docker compose exec n1a patronictl -c /etc/patroni.yml list
+# Состав кольца, мастера и состояние circuit breaker
+curl -s http://localhost:8001/health | python3 -m json.tool
+# На каком шарде и мастере лежат данные пользователя (seva->N1, polina->N2->N4, sasha->N3)
+docker compose exec feed python -m server.demo_tools where seva
+# Сходимость Feed DB и Recommender DB; повторная доставка 5 событий; счётчики consumer
+docker compose exec feed python -m server.demo_tools consistency
+docker compose exec feed python -m server.demo_tools replay 5
+curl -s http://localhost:8002/internal/consumer
+# Аварийный failover мастера (T11) и зависание Recommender (T10)
+docker compose kill n1a                    # затем: docker compose start n1a
+docker compose pause recommender           # затем: docker compose unpause recommender
+# Онлайн-добавление и удаление узла N4 (T13)
+docker compose --profile n4 up -d n4a n4b
+docker compose exec feed python -m server.migrate add N4
+docker compose exec feed python -m server.migrate status
+docker compose exec feed python -m server.migrate remove N4
+```
 
 ## Структура
 - `services/` — код сервисов: `api-gateway`, `feed` (HTTP-сервис в `feed/server/`),

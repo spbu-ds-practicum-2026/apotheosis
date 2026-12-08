@@ -161,7 +161,7 @@ services:
       REDIS_URL: redis://redis:6379/0
       RECOMMENDER_URL: http://recommender:8002
       MINIO_INTERNAL_ENDPOINT: http://minio:9000
-      SEED_DEMO: ${SEED_DEMO:-1}
+      SEED_DEMO: ${SEED_DEMO:-0}
     ports: ["8001:8001"]
     depends_on:
       redis: {condition: service_healthy}
