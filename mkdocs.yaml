@@ -1,13 +1,11 @@
-site_name: Лента картинок (apotheosis) · СПбГУ 2026
+site_name: Лента картинок · Распределённые системы 2026
 repo_url: https://github.com/spbu-ds-practicum-2026/apotheosis
 theme:
   name: material
 nav:
   - Главная: index.md
   - Техническое решение: tr.md
-  - Контракты API: api.md
   - План тестирования: testplan.md
-  - Каскадные отказы: cascading-failures.md
 markdown_extensions:
   - toc:
       permalink: true
