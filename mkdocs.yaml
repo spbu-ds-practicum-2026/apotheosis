@@ -1,10 +1,11 @@
-site_name: Основы распределённых вычислений 2025
-repo_url: https://github.com/ds-practicum-2025/proj-template
+site_name: Лента картинок · Распределённые системы 2026
+repo_url: https://github.com/spbu-ds-practicum-2026/apotheosis
 theme:
   name: material
 nav:
   - Главная: index.md
   - Техническое решение: tr.md
+  - План тестирования: testplan.md
 markdown_extensions:
   - toc:
       permalink: true
