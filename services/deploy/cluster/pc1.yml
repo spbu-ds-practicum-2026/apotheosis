@@ -168,16 +168,31 @@ services:
       minio: {condition: service_started}
       recommender: {condition: service_started}
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    command: ["start-dev", "--import-realm"]
+    restart: unless-stopped
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KC_PASS:?Set KC_PASS}
+    ports: ["${PC1_IP}:8080:8080"]
+    volumes:
+      - ../../../infra/keycloak:/opt/keycloak/data/import:ro
+      - kc-store:/opt/keycloak/data
+
   api-gateway:
     build: ../../api-gateway
     restart: unless-stopped
     environment:
       FEED_SERVICE_URL: http://feed:8001
-      AUTH_MODE: stub
+      AUTH_MODE: keycloak
+      KEYCLOAK_URL: http://${PC1_IP:?Set PC1_IP}:8080
+      KEYCLOAK_ADMIN_PASSWORD: ${KC_PASS:?Set KC_PASS}
     ports: ["8000:8000"]
-    depends_on: [feed]
+    depends_on: [feed, keycloak]
 
 volumes:
+  kc-store:
   etcd1-data:
   etcd2-data:
   n1a-data:

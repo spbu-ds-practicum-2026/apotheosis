@@ -101,7 +101,9 @@ services:
     restart: unless-stopped
     environment:
       FEED_SERVICE_URL: http://feed:8001
-      AUTH_MODE: stub
+      AUTH_MODE: keycloak
+      KEYCLOAK_URL: http://${PC1_IP:?Set PC1_IP}:8080
+      KEYCLOAK_ADMIN_PASSWORD: ${KC_PASS:?Set KC_PASS}
     ports: ["8000:8000"]
     depends_on: [feed]
 
